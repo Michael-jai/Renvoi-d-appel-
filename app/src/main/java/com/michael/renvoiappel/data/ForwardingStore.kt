@@ -10,7 +10,7 @@ import com.michael.renvoiappel.domain.MmiCodeBuilder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore by preferencesDataStore(name = "renvoi")
+internal val Context.dataStore by preferencesDataStore(name = "renvoi")
 
 /** Dernier état connu d'un renvoi : le numéro s'il a été activé depuis l'app, sinon null. */
 data class ForwardingState(

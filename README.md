@@ -8,6 +8,7 @@ Application Android pour activer, désactiver et vérifier les renvois d'appel d
 - Vérification de l'état auprès de l'opérateur
 - Désactivation de tous les renvois en une touche
 - Numéros récents
+- Renvois programmés : plages horaires par jour (ex. du lundi au vendredi de 18 h à 8 h), activés et désactivés automatiquement
 
 L'app utilise les codes GSM standards (`**21*`, `**67*`, `**61*`, `**62*`, `##002#`…), pris en charge par la plupart des opérateurs.
 

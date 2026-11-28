@@ -13,6 +13,9 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.michael.renvoiappel.data.ForwardingState
 import com.michael.renvoiappel.domain.ForwardingType
+import com.michael.renvoiappel.domain.Schedule
+import java.time.DayOfWeek
+import java.time.LocalTime
 import com.michael.renvoiappel.ui.theme.RenvoiTheme
 import org.junit.Rule
 import org.junit.Test
@@ -40,18 +43,40 @@ class ScreenshotTest {
     }
 
     @Test fun accueil() = shoot("1_accueil") {
-        HomeScreen(sample, {}, {}, {}, {})
+        HomeScreen(sample, 1, {}, {}, {}, {}, {})
     }
 
     @Test fun activerSansReponse() = shoot("2_activer_sans_reponse") {
         ActivateScreen(ForwardingType.NO_REPLY, "06 12 34 56 78", 20, sample.recentNumbers, {}, { _, _ -> })
     }
 
+    private val evenings = Schedule(
+        id = 1, type = ForwardingType.UNCONDITIONAL, number = "+33612345678",
+        start = LocalTime.of(18, 0), end = LocalTime.of(8, 0),
+        days = DayOfWeek.entries.take(5).toSet(),
+    )
+
+    @Test fun plages() = shoot("4_plages") {
+        SchedulesScreen(
+            listOf(
+                evenings,
+                evenings.copy(id = 2, type = ForwardingType.NO_REPLY, number = "0123456789",
+                    start = LocalTime.of(12, 0), end = LocalTime.of(14, 0),
+                    days = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY), enabled = false),
+            ),
+            exactAlarmsAllowed = true, {}, {}, {}, { _, _ -> }, {},
+        )
+    }
+
+    @Test fun editeurPlage() = shoot("5_editeur_plage") {
+        ScheduleEditor(evenings, "", {}, {}, {})
+    }
+
     @Test fun permission() {
         compose.setContent {
             RenvoiTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Box { HomeScreen(sample, {}, {}, {}, {}) }
+                    Box { HomeScreen(sample, 1, {}, {}, {}, {}, {}) }
                     PermissionDialog({}, {}, {})
                 }
             }

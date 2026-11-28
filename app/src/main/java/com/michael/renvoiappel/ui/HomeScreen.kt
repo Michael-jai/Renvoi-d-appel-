@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AssistChip
@@ -30,13 +34,26 @@ import com.michael.renvoiappel.domain.ForwardingType
 @Composable
 fun HomeScreen(
     state: ForwardingState,
+    scheduleCount: Int,
     onActivate: (ForwardingType) -> Unit,
     onDeactivate: (ForwardingType) -> Unit,
     onQuery: (ForwardingType) -> Unit,
     onDeactivateAll: () -> Unit,
+    onSchedules: () -> Unit,
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Renvoi d'appel") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Renvoi d'appel") },
+                actions = {
+                    TextButton(onClick = onSchedules) {
+                        Icon(Icons.Filled.DateRange, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (scheduleCount > 0) "Programmé ($scheduleCount)" else "Programmer")
+                    }
+                },
+            )
+        },
         bottomBar = {
             OutlinedButton(
                 onClick = onDeactivateAll,
