@@ -16,7 +16,13 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Tests unitaires
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testDebugUnitTest --tests "*MmiCodeBuilderTest"
+      - name: Captures d'écran
+        run: ./gradlew recordRoborazziDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-ecran
+          path: app/screenshots/*.png
       - name: APK de test
         run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4

@@ -65,32 +65,37 @@ fun RenvoiApp(vm: ForwardingViewModel = viewModel()) {
     }
 
     if (showExplanation) {
-        AlertDialog(
-            onDismissRequest = { showExplanation = false; pending = null },
-            title = { Text("Autoriser les appels ?") },
-            text = {
-                Text(
-                    "Pour activer un renvoi, l'app envoie un code court à votre opérateur, " +
-                        "comme si vous le composiez vous-même. Elle n'appelle personne d'autre " +
-                        "et ne lit pas votre journal d'appels.\n\nSans cette autorisation, le code " +
-                        "s'ouvre dans le clavier et vous appuyez sur Appeler."
-                )
+        PermissionDialog(
+            onContinue = {
+                showExplanation = false
+                askedPermission = true
+                launcher.launch(Manifest.permission.CALL_PHONE)
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    showExplanation = false
-                    askedPermission = true
-                    launcher.launch(Manifest.permission.CALL_PHONE)
-                }) { Text("Continuer") }
+            onLater = {
+                showExplanation = false
+                askedPermission = true
+                pending?.invoke()
+                pending = null
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    showExplanation = false
-                    askedPermission = true
-                    pending?.invoke()
-                    pending = null
-                }) { Text("Plus tard") }
-            },
+            onDismiss = { showExplanation = false; pending = null },
         )
     }
+}
+
+@Composable
+fun PermissionDialog(onContinue: () -> Unit, onLater: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Autoriser les appels ?") },
+        text = {
+            Text(
+                "Pour activer un renvoi, l'app envoie un code court à votre opérateur, " +
+                    "comme si vous le composiez vous-même. Elle n'appelle personne d'autre " +
+                    "et ne lit pas votre journal d'appels.\n\nSans cette autorisation, le code " +
+                    "s'ouvre dans le clavier et vous appuyez sur Appeler."
+            )
+        },
+        confirmButton = { TextButton(onClick = onContinue) { Text("Continuer") } },
+        dismissButton = { TextButton(onClick = onLater) { Text("Plus tard") } },
+    )
 }
