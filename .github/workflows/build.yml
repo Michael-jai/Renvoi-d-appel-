@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,6 +26,16 @@ jobs:
         with:
           name: captures-ecran
           path: app/screenshots/*.png
+      - name: Publier les captures sur la branche captures
+        if: github.event_name == 'push'
+        run: |
+          mkdir /tmp/captures && cp app/screenshots/*.png /tmp/captures/
+          cd /tmp/captures
+          git init -q -b captures
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Captures ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" captures
       - name: APK de test
         run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
